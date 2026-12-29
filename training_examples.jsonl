@@ -1,0 +1,10 @@
+{"input":"Problem: fridge not cooling; landmark: Main Gate; slot: 09:00","output":{"problem":"fridge not cooling","landmark":"Main Gate","preferred_slot":"09:00"}}
+{"input":"Problem: washing machine leaking; landmark: City Library; slot: 11:00","output":{"problem":"washing machine leaking","landmark":"City Library","preferred_slot":"11:00"}}
+{"input":"Issue: fan stopped; landmark: Station; time: 2 pm","output":{"problem":"fan stopped","landmark":"Station","preferred_slot":"14:00"}}
+{"input":"Problem: oven not heating; landmark: Bus Stop; slot: 16:00","output":{"problem":"oven not heating","landmark":"Bus Stop","preferred_slot":"16:00"}}
+{"input":"Problem: fridge making noise; landmark: Park Gate; slot: after lunch","output":{"problem":"fridge making noise","landmark":"Park Gate","preferred_slot":""}}
+{"input":"समस्या: फ्रिज ठंडा नहीं कर रहा; लैंडमार्क: मुख्य गेट; समय: 16:00","output":{"problem":"फ्रिज ठंडा नहीं कर रहा","landmark":"मुख्य गेट","preferred_slot":"16:00"}}
+{"input":"समस्या: पंखा बंद है; लैंडमार्क: मंदिर; समय: दोपहर 2 बजे","output":{"problem":"पंखा बंद है","landmark":"मंदिर","preferred_slot":"14:00"}}
+{"input":"समस्या: वॉशिंग मशीन लीक कर रही है; लैंडमार्क: बस स्टॉप; समय: सुबह 11 बजे","output":{"problem":"वॉशिंग मशीन लीक कर रही है","landmark":"बस स्टॉप","preferred_slot":"11:00"}}
+{"input":"समस्या: ओवन गर्म नहीं हो रहा; लैंडमार्क: स्कूल; समय: 09:00","output":{"problem":"ओवन गर्म नहीं हो रहा","landmark":"स्कूल","preferred_slot":"09:00"}}
+{"input":"समस्या: फ्रिज में आवाज़ आ रही है; लैंडमार्क: बाजार; समय: दोपहर के बाद","output":{"problem":"फ्रिज में आवाज़ आ रही है","landmark":"बाजार","preferred_slot":""}}

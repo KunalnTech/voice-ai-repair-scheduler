@@ -1,0 +1,10 @@
+{"visit_id":1,"key":"7","message":"Invalid key example"}
+{"visit_id":2,"key":null,"message":"कोई जवाब नहीं"}
+{"visit_id":3,"key":"1","message":"मैं घर पर नहीं रहूँगा"}
+{"visit_id":4,"key":"3","message":"दोपहर के बाद कभी आ जाइए"}
+{"visit_id":5,"key":"3","message":"Problem: fridge not cooling; landmark: Main Gate; slot: 09:00"}
+{"visit_id":6,"key":"1","message":"There is a burning smell"}
+{"visit_id":7,"key":"1","message":"How much will the repair cost?"}
+{"visit_id":8,"key":"1","message":"Do not call me again"}
+{"visit_id":9,"key":"2","message":"Please cancel my visit"}
+{"visit_id":10,"key":"1","message":"समस्या: फ्रिज ठंडा नहीं कर रहा; लैंडमार्क: मुख्य गेट; समय: 16:00"}

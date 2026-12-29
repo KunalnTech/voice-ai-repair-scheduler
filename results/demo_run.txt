@@ -1,0 +1,12 @@
+Call menu: Press 1 to confirm tomorrow�s visit, 2 to cancel, or 3 to reschedule.
+Visit 01 | handoff    | Invalid key; a human should clarify the response.
+Visit 02 | handoff    | No response; a human can decide whether to follow up.
+Visit 03 | handoff    | Customer response is contradictory or needs clarification.
+Visit 04 | handoff    | Details are incomplete or unclear; a human should follow up.
+Visit 05 | handoff    | Requested technician slot is full; original booking retained.
+Visit 06 | handoff    | Possible appliance hazard requires urgent human review.
+Visit 07 | handoff    | Requested information is not in the FAQ.
+Visit 08 | optout     | Do not contact this customer again.
+Visit 09 | cancelled  | Customer cancelled; freed slot offered to the waiting list.
+Visit 10 | confirmed  | Customer confirmed the existing visit.
+Report saved to results\run.json

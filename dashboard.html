@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair Scheduling Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1422;color:#e8f0fa;font-family:Segoe UI,Arial,sans-serif}
+header{padding:24px 4%;border-bottom:1px solid #29384d;background:#111d2e}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#60dfc2;font-weight:700}
+h1{font-size:32px;margin:5px 0}h2{font-size:19px;margin:0 0 15px}p{color:#aebed2;line-height:1.5;margin:6px 0}
+main{max-width:1440px;margin:auto;padding:22px 4% 40px}.stats,.flow,.columns{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(3,1fr);margin-bottom:16px}.card{background:#142136;border:1px solid #2a3b51;border-radius:14px;padding:18px}
+.number{font-size:30px;font-weight:700;color:#70e4c8}.label{font-size:13px;color:#aebed2}
+.flow{grid-template-columns:repeat(4,1fr);margin:12px 0 0}.node{padding:13px;border:1px solid #354a64;border-radius:10px;color:#b9cbe0;text-align:center;font-weight:600}
+.node.active{border-color:#60dfc2;color:#75ebcf;background:#183c3a}.columns{grid-template-columns:1fr 1.3fr;margin-top:16px}
+label{display:block;color:#b8c9df;font-size:13px;margin:10px 0 5px}select,textarea,input{width:100%;background:#0d192a;color:#edf5ff;border:1px solid #344962;border-radius:8px;padding:10px;font:inherit}
+textarea{resize:vertical;min-height:80px}button{border:0;border-radius:8px;padding:10px 15px;background:#62dfc0;color:#0c2221;font-weight:700;cursor:pointer;font-size:14px}
+button.secondary{background:#263951;color:#e7f1fc}.buttons{display:flex;gap:9px;margin-top:12px}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b1524;border-radius:9px;padding:12px;font-size:12px;max-height:230px;overflow:auto;color:#bfe7df}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 5px;border-bottom:1px solid #2a3b51}th{color:#9fb4cc}
+.scroll{max-height:330px;overflow:auto}.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#24433f;color:#81e8cf;font-size:12px}
+.muted{color:#9eb1c8;font-size:12px}.space{margin-top:16px}.error{color:#ffb3a9}
+@media(max-width:780px){.columns{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,1fr)}main{padding:15px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Shramii assignment · Local simulation</div><h1>Repair Scheduling Lab</h1><p>Test a call, inspect the agent decision, and watch the schedule change.</p></header>
+<main>
+<section class="stats">
+<div class="card"><div id="booked" class="number">–</div><div class="label">Active visits</div></div>
+<div class="card"><div class="number">3</div><div class="label">Technicians</div></div>
+<div class="card"><div id="waiting" class="number">–</div><div class="label">Waiting customers</div></div>
+</section>
+<section class="card"><div class="eyebrow">Agent flow</div><div class="flow">
+<div class="node" id="calling">1 · Calling</div><div class="node" id="details">2 · Details / FAQ</div><div class="node" id="decision">3 · Decision</div><div class="node" id="record">4 · Record</div>
+</div></section>
+<div class="columns">
+<section class="card"><h2>Simulate a call</h2><p id="menu" class="muted"></p><p id="detail-menu" class="muted"></p>
+<label for="example">Example scenario</label><select id="example"></select>
+<label for="visit">Visit ID</label><input id="visit" type="number" min="1">
+<label for="key">Key pressed</label><select id="key"><option value="1">1 · Confirm</option><option value="2">2 · Cancel</option><option value="3">3 · Reschedule</option><option value="7">7 · Invalid</option><option value="">No answer</option></select>
+<label for="message">Customer message</label><textarea id="message"></textarea>
+<div class="buttons"><button id="run">Run call</button><button id="reset" class="secondary">Reset demo</button></div>
+<p id="status" class="muted"></p></section>
+<section class="card"><h2>Latest decision</h2><div id="action" class="badge">Awaiting call</div><p id="reason">Select an example and run the call.</p><pre id="json">No result yet.</pre>
+<h2 class="space">Technician schedule</h2><div class="scroll"><table><thead><tr><th>Visit</th><th>Customer</th><th>Tech</th><th>Slot</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</div>
+<section class="card space"><h2>Call history</h2><div id="history" class="muted">No calls yet.</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let examples=[];
+const labels=["Invalid key","No answer · Hindi","Not home · Hindi","Vague slot · Hindi","Full slot","Urgent appliance","Unknown repair price","Do not call","Cancellation","Hindi confirmation"];
+function selectExample(){const e=examples[Number($("example").value)];if(!e)return;$("visit").value=e.visit_id;$("key").value=e.key??"";$("message").value=e.message}
+function render(s){
+  $("booked").textContent=s.visits.filter(v=>v.status==="booked").length;
+  $("waiting").textContent=s.waiting.length;
+  $("rows").replaceChildren();
+  for(const v of s.visits){const tr=document.createElement("tr");for(const value of [v.id,v.customer,v.technician,v.slot,v.status]){const td=document.createElement("td");td.textContent=value;tr.append(td)}$("rows").append(tr)}
+  $("history").replaceChildren();
+  if(!s.logs.length){$("history").textContent="No calls yet.";return}
+  const table=document.createElement("table");
+  for(const l of [...s.logs].reverse()){const tr=document.createElement("tr");for(const value of ["Visit "+l.event.visit_id,l.result.action,l.result.reason]){const td=document.createElement("td");td.textContent=value;tr.append(td)}table.append(tr)}
+  $("history").append(table)
+}
+function showResult(r){
+  $("action").textContent=r.action;$("reason").textContent=r.reason;$("json").textContent=JSON.stringify(r,null,2);
+  for(const id of ["calling","details","decision","record"])$(id).classList.toggle("active",id!=="details"||["confirm","reschedule","faq"].includes(r.intent))
+}
+async function post(path,data){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+$("run").onclick=async()=>{try{const j=await post("/call-events",{visit_id:Number($("visit").value),key:$("key").value||null,message:$("message").value});showResult(j.result);render(j.state);$("status").textContent="Call recorded."}catch(e){$("status").textContent=e.message}};
+$("reset").onclick=async()=>{try{render(await post("/reset",{}));$("action").textContent="Awaiting call";$("reason").textContent="Demo reset.";$("json").textContent="No result yet.";for(const id of ["calling","details","decision","record"])$(id).classList.remove("active");$("status").textContent="Schedule restored."}catch(e){$("status").textContent=e.message}};
+$("example").onchange=selectExample;
+Promise.all([fetch("/examples").then(r=>r.json()),fetch("/state").then(r=>r.json())]).then(([data,state])=>{examples=data.events;$("menu").textContent=data.menu.en;$("detail-menu").textContent=data.detail_menu.en;labels.forEach((label,i)=>{const o=document.createElement("option");o.value=i;o.textContent=label;$("example").append(o)});selectExample();render(state)}).catch(e=>$("status").textContent=e.message);
+</script>
+</body></html>

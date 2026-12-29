@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
+<title id="title">Repair scheduling integration flow</title>
+<desc id="desc">A call event enters the calling agent, routes to details or FAQ retrieval, then to a decision agent, storage and a human handoff.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#477a84"/></marker>
+  <style>
+    .box{fill:#fff;stroke:#9db8c1;stroke-width:2}.agent{fill:#e3f5f0;stroke:#408f80;stroke-width:2}
+    .line{fill:none;stroke:#477a84;stroke-width:2.5;marker-end:url(#arrow)}
+    .t{font:600 21px 'Segoe UI',Arial,sans-serif;fill:#173747}.s{font:16px 'Segoe UI',Arial,sans-serif;fill:#426171}
+  </style>
+</defs>
+<rect width="1200" height="690" rx="18" fill="#f3f8f8"/>
+<text x="40" y="48" class="t" style="font-size:28px">Repair scheduling integration</text>
+<text x="40" y="77" class="s">Text simulation today · proposed telephony integration</text>
+<rect class="box" x="430" y="100" width="340" height="68" rx="12"/>
+<text class="t" x="600" y="128" text-anchor="middle">Provider / simulator</text>
+<text class="s" x="600" y="151" text-anchor="middle">POST /call-events</text>
+<path class="line" d="M600 168V200"/>
+<rect class="agent" x="430" y="200" width="340" height="62" rx="12"/>
+<text class="t" x="600" y="238" text-anchor="middle">Calling agent</text>
+<path class="line" d="M480 262V282H250V307"/>
+<path class="line" d="M720 262V282H950V307"/>
+<rect class="agent" x="80" y="307" width="340" height="67" rx="12"/>
+<text class="t" x="250" y="334" text-anchor="middle">Detail agent</text>
+<text class="s" x="250" y="357" text-anchor="middle">Problem · landmark · slot</text>
+<rect class="agent" x="780" y="307" width="340" height="67" rx="12"/>
+<text class="t" x="950" y="334" text-anchor="middle">FAQ retrieval</text>
+<text class="s" x="950" y="357" text-anchor="middle">Approved local documents</text>
+<path class="line" d="M250 374V397H480V418"/>
+<path class="line" d="M950 374V397H720V418"/>
+<path class="line" d="M600 262V418"/>
+<rect class="agent" x="430" y="418" width="340" height="63" rx="12"/>
+<text class="t" x="600" y="445" text-anchor="middle">Decision agent</text>
+<text class="s" x="600" y="466" text-anchor="middle">Schedule · reason · handoff</text>
+<path class="line" d="M480 481V504H250V530"/>
+<path class="line" d="M720 481V504H950V530"/>
+<rect class="box" x="50" y="530" width="400" height="76" rx="12"/>
+<text class="t" x="250" y="558" text-anchor="middle">PostgreSQL</text>
+<text class="s" x="250" y="581" text-anchor="middle">Visits · technicians · waiting · responses</text>
+<rect class="box" x="750" y="530" width="400" height="76" rx="12"/>
+<text class="t" x="950" y="558" text-anchor="middle">MongoDB</text>
+<text class="s" x="950" y="581" text-anchor="middle">Transcripts · details · decisions</text>
+<text class="s" x="40" y="652">Unclear, urgent or unknown requests go to human review. Failed writes require retry and reconciliation in production.</text>
+</svg>
