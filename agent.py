@@ -110,8 +110,70 @@ class Knowledge:
         return "", ""
 
 
+def free_text_details(message: str) -> dict:
+    """Extract explicit details from common English and Hindi sentences.
+
+    Unrecognized or ambiguous values stay empty so scheduling can request review.
+    """
+    text = message.translate(str.maketrans("०१२३४५६७८९", "0123456789")).strip()
+    appliance = (
+        r"fridge|refrigerator|washing machine|washer|fan|oven|microwave|"
+        r"air conditioner|AC|geyser|dishwasher|फ्रिज|रेफ्रिजरेटर|वॉशिंग मशीन|"
+        r"वाशिंग मशीन|पंखा|ओवन|माइक्रोवेव|एयर कंडीशनर|गीजर"
+    )
+    issue = (
+        r"not (?:cooling|heating|working|starting)|isn['’]?t (?:cooling|heating|working|starting)|"
+        r"stopped(?: working)?|leak(?:ing|s)?|making (?:a )?(?:loud )?noise|broken|"
+        r"ठंडा नहीं (?:कर रहा|हो रहा|कर रही)|गर्म नहीं (?:कर रहा|हो रहा)|"
+        r"काम नहीं (?:कर रहा|कर रही|करता)|लीक (?:कर रहा|कर रही)|"
+        r"बंद है|खराब है|आवाज आ रही|आवाज़ आ रही"
+    )
+    problem = ""
+    for part in re.split(r"[,;\n।!?]|\.(?!\d)", text):
+        a = re.search(rf"(?<!\w)(?:{appliance})(?!\w)", part, re.I)
+        if a:
+            candidate = part[a.start():]
+            candidate = re.split(r"\b(?:near|by|beside|around|at|please|can you|come)\b", candidate, maxsplit=1, flags=re.I)[0]
+            candidate = re.split(r"\band (?:I|we|my|the address)\b", candidate, maxsplit=1, flags=re.I)[0]
+            candidate = re.split(r"(?:के पास|के नज़दीक|के नजदीक|शाम|सुबह|दोपहर)", candidate, maxsplit=1)[0].strip()
+            if re.search(issue, candidate, re.I):
+                problem = candidate
+                break
+    landmark = ""
+    m = re.search(r"\b(?:near|beside|next to|close to|by)\s+(.+?)(?=\s+(?:at|around|please|can you|come|in the|for the)\b|[,;.!?\n]|$)", text, re.I)
+    if m:
+        landmark = m.group(1).strip()
+        if re.match(r"^(?:\d|nine\b|eleven\b|two\b|four\b)", landmark, re.I):
+            landmark = ""
+    else:
+        m = re.search(r"(?:^|[,;।\n])\s*([^,;।\n]+?)\s*(?:के पास|के नज़दीक|के नजदीक)", text)
+        if not m:
+            m = re.search(r"(मुख्य गेट|बस स्टॉप|रेलवे स्टेशन|स्कूल|मंदिर|बाजार|पार्क|अस्पताल|गेट)\s*(?:के पास|के नज़दीक|के नजदीक)", text)
+        if m:
+            landmark = m.group(1).strip()
+    slot = ""
+    if not re.search(r"\b(?:maybe|perhaps|sometime|after lunch|not sure)\b|शायद|कभी|पता नहीं|दोपहर के बाद", text, re.I):
+        words = {"nine": 9, "eleven": 11, "two": 2, "four": 4,
+                 "नौ": 9, "ग्यारह": 11, "दो": 2, "चार": 4}
+        tm = re.search(r"(?<!\d)(\d{1,2})(?::(\d{2})|\s*(am|pm)\b|\s*बजे)", text, re.I)
+        if not tm:
+            tm = re.search(r"\b(nine|eleven|two|four)\s*(am|pm)\b", text, re.I)
+        if not tm:
+            tm = re.search(r"(नौ|ग्यारह|दो|चार)\s*बजे", text)
+        if tm:
+            raw = tm.group(1).lower()
+            hour = int(raw) if raw.isdigit() else words[raw]
+            minute = tm.group(2) if tm.lastindex and tm.lastindex >= 2 and tm.group(2) and tm.group(2).isdigit() else "00"
+            afternoon = bool(re.search(r"\bpm\b|शाम|दोपहर", text, re.I))
+            if afternoon and hour in (2, 4):
+                hour += 12
+            if hour in (9, 11, 14, 16) and minute == "00":
+                slot = f"{hour:02d}:00"
+    return {"problem": problem, "landmark": landmark, "preferred_slot": slot}
+
+
 def extract_details(message: str) -> dict:
-    """A deterministic mock chat model, invoked through a LangChain prompt/parser."""
+    """Extract details through a LangChain prompt and structured output parser."""
     parts = {}
     patterns = {
         "problem": r"(?:problem|issue|समस्या)\s*[:：]\s*([^;\n]+)",
@@ -137,6 +199,11 @@ def extract_details(message: str) -> dict:
             parts["preferred_slot"] = f"{hour:02d}:00"
         else:
             parts["preferred_slot"] = ""
+    # Free-text fallback only fills fields absent from the labeled extraction.
+    natural = free_text_details(message)
+    for key in parts:
+        if not parts[key] and not re.search(patterns[key], message, re.I):
+            parts[key] = natural[key]
     parser = PydanticOutputParser(pydantic_object=Details)
     prompt = ChatPromptTemplate.from_messages([
         ("system", "Extract the appliance problem, landmark and requested slot from English or Hindi. "

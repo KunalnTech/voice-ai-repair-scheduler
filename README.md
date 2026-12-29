@@ -77,6 +77,17 @@ To inspect local LangGraph node updates without an account, run python trace_loc
 
 ## Scope and limitations
 
-This is a text simulation. It does not place calls, transcribe audio or integrate with a telephony provider. The local model is deterministic, and extraction recognizes labeled English and Hindi fields. The FAQ uses local token embeddings and a small curated knowledge base. The decision rules are intentionally conservative when a slot is unclear or unavailable. A human must resolve escalations. Database and LangSmith integrations require the corresponding services and credentials.
+This is a text simulation. It does not place calls, transcribe audio or integrate with a telephony provider. The offline extractor uses deterministic rules for labeled fields and common free-text English and Hindi sentences. It recognizes a limited set of appliances, faults, landmarks and explicit times. Unclear or unsupported details are left empty for human review. The FAQ uses local token embeddings and a small curated knowledge base. The decision rules are intentionally conservative when a slot is unclear or unavailable. A human must resolve escalations. Database and LangSmith integrations require the corresponding services and credentials.
 
 The demo is a guided walkthrough of the simulation. Run the dashboard and tests to reproduce the local behavior.
+
+## Free-text examples
+
+Use the dashboard or the following JSON event with `main.py --event`.
+
+    {"visit_id": 1, "key": "1", "message": "My fridge not cooling, near Main Gate, at 9 am"}
+
+The English example confirms visit 1. A Hindi example for visit 10 is
+`फ्रिज ठंडा नहीं कर रहा है, मुख्य गेट के पास, शाम ४ बजे`.
+The examples and ambiguous-time checks are covered by `test_free_text.py`.
+Actual graph outputs are saved in `results/free_text_examples.json`.

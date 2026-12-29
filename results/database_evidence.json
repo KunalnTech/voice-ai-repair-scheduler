@@ -1,0 +1,99 @@
+{
+  "schema": [
+    [
+      "call_responses",
+      "id, run_id, visit_id, event, decision, created_at"
+    ],
+    [
+      "customers",
+      "id, name, contact_allowed"
+    ],
+    [
+      "technicians",
+      "id, name"
+    ],
+    [
+      "visits",
+      "id, customer_id, technician_id, slot_at, status"
+    ],
+    [
+      "waiting_list",
+      "customer_id, position"
+    ]
+  ],
+  "schedule": [
+    [
+      "Technician 1",
+      "Customer 01",
+      1,
+      "2026-12-30 09:00:00"
+    ],
+    [
+      "Technician 1",
+      "Customer 04",
+      4,
+      "2026-12-30 11:00:00"
+    ],
+    [
+      "Technician 1",
+      "Customer 07",
+      7,
+      "2026-12-30 14:00:00"
+    ],
+    [
+      "Technician 1",
+      "Customer 10",
+      10,
+      "2026-12-30 16:00:00"
+    ],
+    [
+      "Technician 2",
+      "Customer 02",
+      2,
+      "2026-12-30 09:00:00"
+    ],
+    [
+      "Technician 2",
+      "Customer 05",
+      5,
+      "2026-12-30 11:00:00"
+    ],
+    [
+      "Technician 2",
+      "Customer 08",
+      8,
+      "2026-12-30 14:00:00"
+    ],
+    [
+      "Technician 3",
+      "Customer 03",
+      3,
+      "2026-12-30 09:00:00"
+    ],
+    [
+      "Technician 3",
+      "Customer 06",
+      6,
+      "2026-12-30 11:00:00"
+    ],
+    [
+      "Technician 3",
+      "Waiting 11",
+      11,
+      "2026-12-30 14:00:00"
+    ]
+  ],
+  "unique_index": "CREATE UNIQUE INDEX one_booking_per_technician_slot ON public.visits USING btree (technician_id, slot_at) WHERE (status = 'booked'::text)",
+  "mongo_query": {
+    "decision.action": "handoff"
+  },
+  "sample_document": {
+    "visit_id": 6,
+    "transcript": "There is a burning smell",
+    "decision": {
+      "action": "handoff",
+      "reason": "Possible appliance hazard requires urgent human review."
+    }
+  },
+  "handoff_count": 7
+}
