@@ -110,6 +110,16 @@ class Knowledge:
         return "", ""
 
 
+def slot_is_unclear(text: str) -> bool:
+    """Reject uncertain or competing times before selecting a booking slot."""
+    text = text.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
+    if re.search(r"\b(?:maybe|perhaps|sometime|after lunch|not sure)\b|शायद|कभी|पता नहीं|दोपहर के बाद", text, re.I):
+        return True
+    times = re.findall(r"(?<!\d)\d{1,2}(?::\d{2}|\s*(?:am|pm)\b|\s*बजे)", text, re.I)
+    alternatives = re.search(r"\d{1,2}\s*(?:(?:am|pm|बजे)\s*)?(?:or|या|अथवा)\s*\d", text, re.I)
+    return len(times) > 1 or bool(alternatives)
+
+
 def free_text_details(message: str) -> dict:
     """Extract explicit details from common English and Hindi sentences.
 
@@ -152,7 +162,7 @@ def free_text_details(message: str) -> dict:
         if m:
             landmark = m.group(1).strip()
     slot = ""
-    if not re.search(r"\b(?:maybe|perhaps|sometime|after lunch|not sure)\b|शायद|कभी|पता नहीं|दोपहर के बाद", text, re.I):
+    if not slot_is_unclear(text):
         words = {"nine": 9, "eleven": 11, "two": 2, "four": 4,
                  "नौ": 9, "ग्यारह": 11, "दो": 2, "चार": 4}
         tm = re.search(r"(?<!\d)(\d{1,2})(?::(\d{2})|\s*(am|pm)\b|\s*बजे)", text, re.I)
@@ -184,6 +194,9 @@ def extract_details(message: str) -> dict:
         match = re.search(pattern, message, re.I)
         parts[key] = match.group(1).strip() if match else ""
     slot = parts["preferred_slot"]
+    if slot_is_unclear(slot):
+        slot = ""
+        parts["preferred_slot"] = ""
     match = re.search(r"\b(09|9|11|14|16|2|4)[:.](00)\b", slot)
     if match:
         hour = int(match.group(1))
@@ -217,7 +230,10 @@ def extract_details(message: str) -> dict:
     else:
         model = FakeListChatModel(responses=[json.dumps(parts, ensure_ascii=False)])
     result = (prompt | model | parser).invoke({"message": message, "format": parser.get_format_instructions()})
-    return result.model_dump()
+    details = result.model_dump()
+    if slot_is_unclear(message):
+        details["preferred_slot"] = ""
+    return details
 
 
 def seed_visits() -> list[Visit]:

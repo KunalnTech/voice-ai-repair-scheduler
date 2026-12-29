@@ -38,3 +38,14 @@ def test_natural_confirmation_through_graph():
         visit_id=1, key="1", message="My fridge not cooling, near Main Gate, at 9 am"))
     assert result["action"] == "confirmed"
     assert result["details"]["preferred_slot"] == "09:00"
+
+
+@pytest.mark.parametrize("message", [
+    "My fridge not cooling, near Main Gate, at 9 am or 4 pm",
+    "Problem: fridge not cooling; landmark: Main Gate; slot: 09:00 or 16:00",
+    "फ्रिज ठंडा नहीं कर रहा है, मुख्य गेट के पास, सुबह 9 बजे या शाम 4 बजे",
+    "Problem: fridge not cooling; landmark: Main Gate; slot: maybe 09:00",
+])
+def test_competing_or_uncertain_times_require_review(message):
+    assert extract_details(message)["preferred_slot"] == ""
+    assert Scheduler().process(Event(visit_id=1, key="1", message=message))["action"] == "handoff"
