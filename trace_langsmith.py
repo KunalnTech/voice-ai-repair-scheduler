@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from langsmith import Client, get_current_run_tree, traceable, tracing_context
@@ -52,14 +53,34 @@ def check_connection(client):
         raise SystemExit("Could not connect to LangSmith. Check your connection and try again.") from None
 
 
+@contextmanager
+def offline_model_settings():
+    keys = ("REPAIR_MODEL", "REPAIR_PROVIDER", "GEMINI_API_KEY")
+    saved = {key: os.environ[key] for key in keys if key in os.environ}
+    for key in keys:
+        os.environ.pop(key, None)
+    try:
+        yield
+    finally:
+        for key in keys:
+            os.environ.pop(key, None)
+        os.environ.update(saved)
+
+
 def run_traces(use_env=False):
+    # These legacy examples are deliberately offline and must not change the
+    # provider selected for subsequent events in the same process.
+    with offline_model_settings():
+        return _run_traces(use_env)
+
+
+def _run_traces(use_env=False):
     key = get_key(use_env=use_env)
     if not key:
         raise SystemExit("No key entered. No traces were sent.")
     if len(key) < 20 or any(char.isspace() for char in key):
         raise SystemExit("The clipboard does not look like an API key. Copy the full key and try again.")
     # Keep these examples offline apart from LangSmith trace delivery.
-    os.environ.pop("REPAIR_MODEL", None)
     client = Client(api_url=get_endpoint(), api_key=key, auto_batch_tracing=False)
     check_connection(client)
     ids = {}
