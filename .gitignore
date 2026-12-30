@@ -1,7 +1,14 @@
 .venv/
 __pycache__/
 .pytest_cache/
-results/
+results/*
+!results/database_evidence.json
+!results/demo_run.txt
+!results/free_text_examples.json
+!results/test_results.txt
+!results/gemini_live_results.json
+!results/gemini_trace_links.json
 .env
+.env.*
 
 results/langsmith_trace_links.json

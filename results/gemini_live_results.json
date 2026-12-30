@@ -1,0 +1,31 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "hindi": {
+    "visit_id": 10,
+    "intent": "confirm",
+    "action": "confirmed",
+    "reason": "Customer confirmed the existing visit.",
+    "reply": "Your visit is confirmed.",
+    "details": {
+      "problem": "फ्रिज ठंडा नहीं कर रहा है",
+      "landmark": "मुख्य गेट के पास",
+      "preferred_slot": "16:00"
+    }
+  },
+  "english": {
+    "visit_id": 1,
+    "intent": "confirm",
+    "action": "confirmed",
+    "reason": "Customer confirmed the existing visit.",
+    "reply": "Your visit is confirmed.",
+    "details": {
+      "problem": "fridge not cooling",
+      "landmark": "Main Gate",
+      "preferred_slot": "09:00"
+    }
+  },
+  "inputs": {
+    "english": "My fridge not cooling, near Main Gate, at 9 am",
+    "hindi": "फ्रिज ठंडा नहीं कर रहा है, मुख्य गेट के पास, शाम ४ बजे"
+  }
+}

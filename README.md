@@ -5,8 +5,8 @@ An offline-first text simulation of a bilingual repair scheduling workflow. The 
 ## What is included
 
 - LangGraph routes calls through the calling, detail, retrieval and decision agents, then records each result.
-- LangChain supplies a prompt, a deterministic fake chat model and a Pydantic structured-output parser. A local vector store retrieves the fictional FAQ.
-- An optional OpenAI chat model can replace the fake model when explicitly configured.
+- LangChain supplies a prompt, a chat model and a Pydantic structured-output parser. A local vector store retrieves the fictional FAQ.
+- The default offline mode uses a deterministic fake chat model. An explicitly configured Gemini or OpenAI model can replace it.
 - The in-memory schedule starts with 10 visits, 3 technicians and 4 waiting customers. Cancellation and successful rescheduling offer the freed slot to the next waiting customer.
 - PostgreSQL schema, a tomorrow-by-technician query and an optional persistence adapter are included. A partial unique index prevents two active bookings for the same technician and time.
 - MongoDB stores transcripts, extracted details and decisions through an optional adapter. An example handoff query is included.
@@ -42,6 +42,18 @@ The key can be "1" for confirm, "2" for cancel, "3" for reschedule, another valu
 
 To use a hosted chat model, install the requirements and set REPAIR_MODEL to a model name and OPENAI_API_KEY to your own key. The detail agent then sends its prompt and event text to that provider. Leave REPAIR_MODEL unset for the offline demo. Review the model output and test behavior before using it in an integration.
 
+For Gemini, set REPAIR_PROVIDER to `gemini`, GEMINI_API_KEY to your own
+key, and optionally REPAIR_MODEL to a Gemini model available to your account.
+The default Gemini model is `gemini-3.5-flash-lite`. The LangChain chat client
+uses Google's OpenAI-compatible endpoint. Fictional event text is sent to
+Google when Gemini is enabled.
+
+To check Gemini and record a successful and deliberately failed LangSmith
+trace, run `python evaluate_gemini.py` in a local terminal. The script prompts
+for both keys privately and does not save them. It writes results and private
+trace links outside the project folder. Review the traces in LangSmith before
+sharing them. API usage may incur charges.
+
 ## Optional databases
 
 The default run uses memory and a local JSON report. For a dedicated local demo database, start the included Compose services, then set the connection values in your shell:
@@ -65,7 +77,9 @@ On Windows, copy the key in LangSmith and press Enter at the local prompt to rea
 
 Review both traces in LangSmith. The reviewer needs access to them. If you choose to share a public link, inspect the trace contents first because anyone with the link can view it. The script does not make traces public.
 
-The verified run links are provided separately in the submission.
+The original offline run links are provided separately in the submission.
+When the Gemini traces have been publicly shared, their links are recorded in
+`results/gemini_trace_links.json`.
 
 The alternative command python main.py --trace-examples also runs the trace script when LANGSMITH_API_KEY is already set. Default runs disable tracing. No real customer information is included.
 
@@ -91,3 +105,17 @@ The English example confirms visit 1. A Hindi example for visit 10 is
 `फ्रिज ठंडा नहीं कर रहा है, मुख्य गेट के पास, शाम ४ बजे`.
 The examples and ambiguous-time checks are covered by `test_free_text.py`.
 Actual graph outputs are saved in `results/free_text_examples.json`.
+
+## Live Gemini verification
+
+The live check used `gemini-3.5-flash-lite` with fictional, unlabelled English
+and Hindi messages. Both confirmations produced the expected problem,
+landmark and time. Inputs and outputs are in
+`results/gemini_live_results.json`. The successful LangSmith run includes the
+model call. The failed run deliberately passes an incomplete graph state to
+demonstrate error tracing. It is not a model failure.
+
+The normal test suite runs offline. To repeat the live check, run
+`python evaluate_gemini.py` and enter the two keys at the hidden prompts.
+The LangSmith SDK version used for the check may print deprecation warnings
+for run retrieval. These warnings do not indicate a failed check.

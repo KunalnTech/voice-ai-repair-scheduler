@@ -223,7 +223,22 @@ def extract_details(message: str) -> dict:
                    "Use an empty string for missing or unclear fields. Use HH:MM for clear slots. {format}"),
         ("human", "{message}"),
     ])
-    if os.getenv("REPAIR_MODEL"):
+    provider = os.getenv("REPAIR_PROVIDER", "").lower().strip()
+    if provider == "gemini":
+        from langchain_openai import ChatOpenAI
+        key = os.getenv("GEMINI_API_KEY")
+        if not key:
+            raise RuntimeError("Set GEMINI_API_KEY to use the Gemini provider.")
+        model = ChatOpenAI(
+            model=os.getenv("REPAIR_MODEL", "gemini-3.5-flash-lite"),
+            api_key=key,
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+            use_responses_api=False,
+            temperature=0,
+        )
+    elif provider and provider != "openai":
+        raise ValueError("REPAIR_PROVIDER must be gemini or openai.")
+    elif os.getenv("REPAIR_MODEL") or provider == "openai":
         # Explicit opt-in. The event text is sent to the configured model provider.
         from langchain_openai import ChatOpenAI
         model = ChatOpenAI(model=os.environ["REPAIR_MODEL"], temperature=0)
