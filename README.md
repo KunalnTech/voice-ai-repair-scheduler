@@ -78,8 +78,10 @@ On Windows, copy the key in LangSmith and press Enter at the local prompt to rea
 Review both traces in LangSmith. The reviewer needs access to them. If you choose to share a public link, inspect the trace contents first because anyone with the link can view it. The script does not make traces public.
 
 The original offline run links are provided separately in the submission.
-When the Gemini traces have been publicly shared, their links are recorded in
-`results/gemini_trace_links.json`.
+The updated public Gemini traces are
+[successful confirmation](https://aws.smith.langchain.com/public/e4b63c7f-f132-48af-be62-efe34796703f/r/01a2c57a-780e-7ce7-87f8-9ed5e2e2809d?start_time=2026-12-30T05%3A44%3A27.406939Z)
+and [intentional failure](https://aws.smith.langchain.com/public/00fc8e6c-ce63-4803-8aeb-0b5ae3300c0b/r/01a2c57a-ac8d-7c9b-8bbf-03f16270d6c1?start_time=2026-12-30T05%3A44%3A40.845585Z).
+Both URLs are also recorded in `results/gemini_trace_links.json`.
 
 The alternative command python main.py --trace-examples also runs the trace script when LANGSMITH_API_KEY is already set. Default runs disable tracing. No real customer information is included.
 
